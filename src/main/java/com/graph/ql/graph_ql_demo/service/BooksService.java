@@ -7,11 +7,14 @@ import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
 import com.graph.ql.graph_ql_demo.entity.BookEntity;
 import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.mappers.BookMapper;
+import com.graph.ql.graph_ql_demo.mappers.PersonMapper;
 import com.graph.ql.graph_ql_demo.repository.BookRepository;
 import com.graph.ql.graph_ql_demo.repository.PersonRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.graphql.data.query.ScrollSubrange;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,5 +101,6 @@ public class BooksService {
         bookRepository.delete(existing);
         return true;
     }
+
 
 }
