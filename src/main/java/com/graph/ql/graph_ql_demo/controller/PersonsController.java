@@ -45,6 +45,12 @@ public class PersonsController {
         return personsSv.findAll(subrange);
     }
 
+    @QueryMapping(name = "allPersons")
+    public List<PersonRequestDto> allPersons(ScrollSubrange subrange) {
+        return personsSv.findAll();
+    }
+
+
     @QueryMapping()
     @Cacheable(value = PERSONS_STRING, key = "#id")
     public PersonRequestDto personById(@Argument Long id) {

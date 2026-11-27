@@ -1,3 +1,4 @@
+"Input payload for creating or updating a book associated with an existing person."
 input BookInput {
     personId: ID!
     title: String!
@@ -5,6 +6,7 @@ input BookInput {
     active: Boolean = true
 }
 
+"A book belonging to a person."
 type Book {
     id: ID!
     title: String!
@@ -27,6 +29,7 @@ extend type Mutation {
     deleteBook(id: ID!): Boolean!
 }
 
+"Input payload for creating or updating a person."
 input PersonInput {
     firstname: String
     lastname: String
@@ -34,6 +37,7 @@ input PersonInput {
     email: String
 }
 
+"A person in the system."
 type Person {
     id: ID!
     firstname: String
@@ -42,13 +46,76 @@ type Person {
     email: String
 }
 
+"Relay-style connection wrapper for paginated Person results."
+type PersonConnection {
+    edges: [PersonEdge!]!
+    pageInfo: PageInfo!
+}
+
+"Represents a single person item and its cursor within a PersonConnection."
+type PersonEdge {
+    cursor: String!
+    node: Person!
+}
+
+"Cursor pagination metadata describing available adjacent pages."
+type PageInfo {
+    "True if more items exist after endCursor when paginating forward."
+    hasNextPage: Boolean!
+    "True if more items exist before startCursor when paginating backward."
+    hasPreviousPage: Boolean!
+    "Cursor of the first item in the current page."
+    startCursor: String
+    "Cursor of the last item in the current page."
+    endCursor: String
+}
+
 type Query {
-    persons: [Person!]!
-    personById(id: ID!): Person
+
+    "Returns all persons without pagination."
+    allPersons: [Person!]!
+
+    """
+    Returns a cursor-paginated connection of persons.
+    Supports forward pagination (first/after) and backward pagination (last/before).
+    """
+    persons(
+        "Number of items to fetch from the start (defaults to 5)."
+        first: Int = 5
+        "Cursor to fetch items after (forward pagination)."
+        after: String
+        "Number of items to fetch from the end (backward pagination)."
+        last: Int
+        "Cursor to fetch items before (backward pagination)."
+        before: String
+    ): PersonConnection!
+
+    "Returns a single person by ID, or null if not found."
+    personById(
+        "Unique identifier of the person."
+        id: ID!
+    ): Person
+
+
+
 }
 
 type Mutation {
-    createPerson(input: PersonInput!): Person!
-    updatePerson(id: ID!, input: PersonInput!): Person!
-    deletePerson(id: ID!): Boolean!
+    "Creates a new person."
+    createPerson(
+        "Person fields to create."
+        input: PersonInput!
+    ): Person!
+    "Updates an existing person by ID."
+    updatePerson(
+        "Identifier of the person to update."
+        id: ID!
+        "Updated person fields."
+        input: PersonInput!
+    ): Person!
+    "Deletes a person by ID and returns true if deleted."
+    deletePerson(
+        "Identifier of the person to delete."
+        id: ID!
+    ): Boolean!
 }
