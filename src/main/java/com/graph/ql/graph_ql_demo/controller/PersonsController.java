@@ -11,9 +11,11 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.data.domain.Window;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.data.query.ScrollSubrange;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,10 +32,17 @@ public class PersonsController {
 
     private final PersonsService personsSv;
 
+     /*
+    @Cacheable(
+            value = PERSONS_LIST,
+            key = "T(java.util.Objects).hash(#subrange.position().orElse(null), #subrange.count().orElse(20))"
+    )
+
+     */
+
     @QueryMapping(name = PERSONS_STRING)
-    @Cacheable(value = PERSONS_LIST, key = "'all'")
-    public List<PersonRequestDto> getPersons() {
-        return personsSv.findAll();
+    public Window<PersonRequestDto> getPersons(ScrollSubrange subrange) {
+        return personsSv.findAll(subrange);
     }
 
     @QueryMapping()
