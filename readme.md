@@ -124,6 +124,54 @@ mutation DeletePerson($id: ID!) {
 }
 ```
 
+
+##### Paging in graphQL
+
+###### controller
+``` java
+@QueryMapping(name = PERSONS_STRING)
+public Window<PersonRequestDto> getPersons(ScrollSubrange subrange) {
+    return personsSv.findAll(subrange);
+}
+``` 
+###### service
+``` java
+    /**
+     * Executes a cursor/scroll-paginated query for persons and maps each item to a DTO.
+     */
+    @Transactional(readOnly = true)
+    public Window<PersonRequestDto> findAll(ScrollSubrange subrange) {
+
+        // Reads the requested page size,end default to 20 records
+        int limit = subrange.count().orElse(5);
+
+        // Extracts the cursor/scroll position from the subrange, defaulting to offset 0
+        ScrollPosition position = subrange.position()
+                .orElse(ScrollPosition.offset());
+
+        // Scroll pagination relies on a consistent, unique sort order
+        // so pages don't skip or repeat rows as you move forward/backward.
+        Sort sort = Sort.by(Sort.Direction.ASC, "id");
+
+        // Creates an empty PersonEntity probe and configures
+        // ExampleMatcher.matching().withIgnorePaths("active", "version").
+        ExampleMatcher matcher = ExampleMatcher.matching()
+                .withIgnorePaths("active", "version");
+
+        // Fluent query execution
+        Window<PersonEntity> entityWindow = personRs.findBy(
+                Example.of(new PersonEntity(), matcher),
+                query -> query
+                        .sortBy(sort)
+                        .limit(limit)
+                        .scroll(position)
+        );
+
+        return entityWindow.map(personMapper::toResponseDto);
+    }
+``` 
+
+
 ## Graphql
 [Graphql ui](http://localhost:8080/graphiql)
 
