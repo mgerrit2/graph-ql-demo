@@ -8,6 +8,8 @@ import com.graph.ql.graph_ql_demo.service.PersonsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Window;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -17,6 +19,7 @@ import java.util.Map;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 @GraphQlTest({BooksController.class, PersonsController.class})
@@ -33,6 +36,7 @@ class BooksControllerTest {
 
     @Test
     void batchBooks_shouldResolveBooksForEachPerson() {
+
         PersonRequestDto person1 = PersonRequestDto.builder().id(1L).firstname("Alice").build();
         PersonRequestDto person2 = PersonRequestDto.builder().id(2L).firstname("Bob").build();
         List<PersonRequestDto> persons = List.of(person1, person2);
@@ -40,29 +44,42 @@ class BooksControllerTest {
         BookResponseDto book1 = new BookResponseDto();
         book1.setId(10L);
 
-        given(personsSv.findAll()).willReturn(persons);
+        Window<PersonRequestDto> window = Window.from(
+                persons,
+                index -> ScrollPosition.offset(index)
+        );
+
+        // Replace with your actual CachedPersonWindow constructor/factory if different
+        CachedPersonWindow cachedWindow = mock(CachedPersonWindow.class);
+        given(cachedWindow.toWindow()).willReturn(window);
+
+        given(personsSv.findAllCached(any())).willReturn(cachedWindow);
         given(booksSv.list(persons)).willReturn(Map.of(
                 person1, List.of(book1),
                 person2, List.of()
         ));
 
         String query = """
-                query {
-                    persons {
-                        id
-                        books {
+            query {
+                persons {
+                    edges {
+                        node {
                             id
+                            books {
+                                id
+                            }
                         }
                     }
                 }
-                """;
+            }
+            """;
 
         graphQlTester.document(query)
                 .execute()
-                .path("persons[0].books")
+                .path("persons.edges[0].node.books")
                 .entityList(BookResponseDto.class)
                 .hasSize(1)
-                .path("persons[1].books")
+                .path("persons.edges[1].node.books")
                 .entityList(BookResponseDto.class)
                 .hasSize(0);
 
