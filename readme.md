@@ -1,5 +1,10 @@
 # Overview
 
+## Project features
+- Crud with GrahQL
+- Sample of paging with GrapQL
+
+## GraphQL overview
 GraphQL's biggest advantage is **client-driven data fetching**—instead of the server dictating fixed data shapes across many endpoints, clients ask for the exact fields and nested relationships they need in a single request.
 
 ---
