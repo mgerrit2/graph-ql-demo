@@ -1,5 +1,6 @@
 package com.graph.ql.graph_ql_demo.service;
 
+import com.graph.ql.graph_ql_demo.controller.CachedPersonWindow;
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.mappers.PersonMapper;
@@ -7,6 +8,10 @@ import com.graph.ql.graph_ql_demo.repository.PersonRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.*;
 import org.springframework.graphql.data.query.ScrollSubrange;
 import org.springframework.stereotype.Service;
@@ -24,12 +29,26 @@ public class PersonsService {
     private final PersonRepository personRs;
     private final PersonMapper personMapper;
 
+    private final static String PERSONS_LIST = "personsList";
+    private final static String PERSONS_STRING = "persons";
+
     /**
      * Retrieves all persons and maps them to response DTOs within a read-only transaction.
      */
+    @Cacheable(value = PERSONS_LIST, key = "'all'")
     @Transactional(readOnly = true)
     public List<PersonRequestDto>  findAll() {
         return this.personMapper.toResponseDtoList(personRs.findAll());
+    }
+
+    @Cacheable(
+            value = PERSONS_LIST,
+            key = "(#subrange != null && #subrange.position().isPresent() ? #subrange.position().get().toString() : 'START') + ':' + (#subrange != null && #subrange.count().isPresent() ? #subrange.count().getAsInt() : 5)"
+    )
+
+    @Transactional(readOnly = true)
+    public CachedPersonWindow findAllCached(ScrollSubrange subrange) {
+        return CachedPersonWindow.from(findAll(subrange));
     }
 
     /**
@@ -67,16 +86,9 @@ public class PersonsService {
     }
 
     /**
-     * Finds a {@link PersonEntity} by ID, returning {@code null} when not present.
-     */
-    @Transactional(readOnly = true)
-    public PersonEntity findById(Long id) {
-        return personRs.findById(id).orElse(null);
-    }
-
-    /**
      * Validates and persists a new person from the given DTO.
      */
+    @CacheEvict(value = PERSONS_LIST, allEntries = true)
     @Transactional
     public PersonRequestDto create(@Valid PersonRequestDto input) {
 
@@ -90,6 +102,10 @@ public class PersonsService {
     /**
      * Updates an existing person by ID or throws {@link EntityNotFoundException} if not found.
      */
+    @Caching(
+            put = @CachePut(value = PERSONS_STRING, key = "#id"),
+            evict = @CacheEvict(value = PERSONS_LIST, allEntries = true)
+    )
     @Transactional
     public PersonRequestDto update(@Valid PersonRequestDto input, Long  id) {
 
@@ -105,6 +121,10 @@ public class PersonsService {
     /**
      * Deletes an existing person by ID or throws {@link EntityNotFoundException} if not found.
      */
+    @Caching(evict = {
+            @CacheEvict(value = PERSONS_STRING, key = "#id"),
+            @CacheEvict(value = PERSONS_LIST, allEntries = true)
+    })
     @Transactional
     public boolean delete(Long id) {
 
@@ -119,11 +139,14 @@ public class PersonsService {
     /**
      * Retrieves a single person mapped to a DTO by ID, or {@code null} if not found.
      */
+    @Cacheable(value = PERSONS_STRING,
+            key = "#id",
+            unless = "#result == null")
     @Transactional(readOnly = true)
     public PersonRequestDto personById(Long id) {
-        return this.personMapper.toResponseDto(personRs.findById(id).orElse(null));
+        return personRs.findById(id)
+                .map(this.personMapper::toResponseDto)
+                .orElse(null);
     }
-
-
 
 }
