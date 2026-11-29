@@ -1,10 +1,13 @@
 package com.graph.ql.graph_ql_demo.controller;
 
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
+import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.service.PersonsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
+import org.springframework.data.domain.ScrollPosition;
+import org.springframework.data.domain.Window;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -28,24 +31,35 @@ class PersonsControllerTest {
     void getPersons_shouldReturnListOfPersons() {
         PersonRequestDto p1 = new PersonRequestDto(/* populate fields */);
         PersonRequestDto p2 = new PersonRequestDto(/* populate fields */);
-        given(personsSv.findAll()).willReturn(List.of(p1, p2));
+
+        Window<PersonRequestDto> personWindow = Window.from(
+                List.of(p1, p2),
+                index -> ScrollPosition.offset(index)
+        );
+        CachedPersonWindow cachedWindow = CachedPersonWindow.from(personWindow);
+
+        given(personsSv.findAllCached(any())).willReturn(cachedWindow);
 
         String query = """
-                query {
-                    persons {
-                        id
-                        firstname
+            query {
+                persons {
+                    edges {
+                        node {
+                            id
+                            firstname
+                        }
                     }
                 }
-                """;
+            }
+            """;
 
         graphQlTester.document(query)
                 .execute()
-                .path("persons")
-                .entityList(PersonRequestDto.class)
+                .path("persons.edges[*].node.firstname")
+                .entityList(String.class)
                 .hasSize(2);
 
-        verify(personsSv).findAll();
+        verify(personsSv).findAllCached(any());
     }
 
     @Test
