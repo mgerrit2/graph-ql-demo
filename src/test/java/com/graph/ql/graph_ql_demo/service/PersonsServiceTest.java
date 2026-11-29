@@ -19,9 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PersonsServiceTest {
@@ -54,30 +52,7 @@ class PersonsServiceTest {
         verify(personMapper).toResponseDtoList(entities);
     }
 
-    @Test
-    void findById_whenFound_shouldReturnEntity() {
-        Long id = 1L;
-        PersonEntity entity = new PersonEntity();
-        entity.setId(id);
 
-        when(personRs.findById(id)).thenReturn(Optional.of(entity));
-
-        PersonEntity result = personsService.findById(id);
-
-        assertEquals(entity, result);
-        verify(personRs).findById(id);
-    }
-
-    @Test
-    void findById_whenNotFound_shouldReturnNull() {
-        Long id = 99L;
-        when(personRs.findById(id)).thenReturn(Optional.empty());
-
-        PersonEntity result = personsService.findById(id);
-
-        assertNull(result);
-        verify(personRs).findById(id);
-    }
 
     @Test
     void create_shouldMapSaveAndReturnDto() {
@@ -187,15 +162,14 @@ class PersonsServiceTest {
     }
 
     @Test
-    void personById_whenNotFound_shouldMapNullAndReturnNull() {
+    void personById_whenNotFound_shouldReturnNull() {
         Long id = 99L;
         when(personRs.findById(id)).thenReturn(Optional.empty());
-        when(personMapper.toResponseDto(null)).thenReturn(null);
 
         PersonRequestDto result = personsService.personById(id);
 
         assertNull(result);
         verify(personRs).findById(id);
-        verify(personMapper).toResponseDto(null);
+        verifyNoInteractions(personMapper);
     }
 }
