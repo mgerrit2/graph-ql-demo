@@ -132,6 +132,62 @@ mutation DeletePerson($id: ID!) {
 
 ##### Paging in graphQL
 
+###### json
+``` GraphQL
+"Relay-style connection wrapper for paginated Person results."
+type PersonConnection {
+    edges: [PersonEdge!]!
+    pageInfo: PageInfo!
+}
+
+"Represents a single person item and its cursor within a PersonConnection."
+type PersonEdge {
+    cursor: String!
+    node: Person!
+}
+
+"Cursor pagination metadata describing available adjacent pages."
+type PageInfo {
+    "True if more items exist after endCursor when paginating forward."
+    hasNextPage: Boolean!
+    "True if more items exist before startCursor when paginating backward."
+    hasPreviousPage: Boolean!
+    "Cursor of the first item in the current page."
+    startCursor: String
+    "Cursor of the last item in the current page."
+    endCursor: String
+}
+
+type Query {
+
+    """
+    Returns a cursor-paginated connection of persons.
+    Supports forward pagination (first/after) and backward pagination (last/before).
+    """
+    persons(
+        "Number of items to fetch from the start (defaults to 5)."
+        first: Int = 5
+        "Cursor to fetch items after (forward pagination)."
+        after: String
+        "Number of items to fetch from the end (backward pagination)."
+        last: Int
+        "Cursor to fetch items before (backward pagination)."
+        before: String
+    ): PersonConnection!
+
+    "Returns a single person by ID, or null if not found."
+    personById(
+        "Unique identifier of the person."
+        id: ID!
+    ): Person
+
+
+
+}
+
+```
+
+
 ###### controller
 ``` java
 @QueryMapping(name = PERSONS_STRING)
@@ -141,6 +197,12 @@ public Window<PersonRequestDto> getPersons(ScrollSubrange subrange) {
 ``` 
 ###### service
 ``` java
+
+    @Transactional(readOnly = true)
+    public CachedPersonWindow findAllCached(ScrollSubrange subrange) {
+        return CachedPersonWindow.from(findAll(subrange));
+    }
+
     /**
      * Executes a cursor/scroll-paginated query for persons and maps each item to a DTO.
      */
