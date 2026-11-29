@@ -13,7 +13,7 @@
             "name": "Persons list",
             "url": "http://localhost:8080/graphql",
             "headers": [],
-            "query": "query PersonQuery {\n    persons {\n      \tid\n        firstname\n        lastname\n      \tactive\n    }\n}",
+            "query": "query PersonQuery {\n    allPersons {\n      \tid\n        firstname\n        lastname\n      \tactive\n    }\n}",
             "variables": "",
             "auth": {
               "authType": "inherit",
@@ -50,7 +50,7 @@
             "url": "http://localhost:8080/graphql",
             "headers": [],
             "query": "mutation DeletePerson($id: ID!) {\n  deletePerson(id: $id)\n}\n\n",
-            "variables": "{\n  \"id\": \"5\"\n}",
+            "variables": "{\n  \"id\": \"6\"\n}",
             "auth": {
               "authType": "inherit",
               "authActive": true
@@ -79,11 +79,23 @@
               "authType": "inherit",
               "authActive": true
             }
+          },
+          {
+            "v": 9,
+            "name": "Persons list - pagine",
+            "url": "http://localhost:8080/graphql",
+            "headers": [],
+            "query": "query GetPersons($first: Int, $after: String) {\n  persons(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        firstname\n        lastname\n        active\n        email\n      }\n      cursor\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n    }\n  }\n}",
+            "variables": "",
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            }
           }
         ],
         "auth": {
-          "authActive": true,
-          "authType": "inherit"
+          "authType": "inherit",
+          "authActive": true
         },
         "headers": [],
         "variables": [],
