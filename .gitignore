@@ -35,3 +35,13 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# JMeter generated logs, results, and HTML reports
+jmeter.log
+*.jtl
+load-test/*.jtl
+load-test/run*/
+load-test/report*/
+
+# JMeter automatic backups
+*.jmx.bak
