@@ -58,7 +58,7 @@ COPY --chown=spring:spring --from=builder /application/extracted/BOOT-INF ./BOOT
 COPY --chown=spring:spring --from=builder /application/extracted/META-INF ./META-INF
 COPY --chown=spring:spring --from=builder /application/extracted/org ./org
 
-ENV SPRING_PROFILES_ACTIVE=prod
+ENV SPRING_PROFILES_ACTIVE=docker
 ENV JAVA_OPTS="-XX:TieredStopAtLevel=1 \
                -Dspring.threads.virtual.enabled=true \
                -Dspring.main.lazy-initialization=true \
