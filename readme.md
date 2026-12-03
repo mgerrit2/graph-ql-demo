@@ -241,6 +241,18 @@ public Window<PersonRequestDto> getPersons(ScrollSubrange subrange) {
     }
 ``` 
 
+## Docker
+
+## JMeter
+### Running jmeter in project
+jmeter.sh
+#### report directory
+graph-ql-demo\load-test\run1
+
+### Running jmeter in docker container
+jmeter-with-docker.sh
+#### report directory
+graph-ql-demo\load-test\run1
 
 ## Graphql
 [Graphql ui](http://localhost:8080/graphiql)
