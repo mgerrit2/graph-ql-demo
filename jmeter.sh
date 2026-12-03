@@ -3,8 +3,9 @@ set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+# to let this work,change the user defined variable "target_host" to "localhost" in the file "Thread Group graphQL demo.jmx"
+
 # remove previous run artifacts
-# rm -rf load-test/run1 load-test/results-run1.jtl
 sudo rm -rf load-test/run1 load-test/results-run1.jtl
 
 # run JMeter in non-GUI mode and generate HTML report
