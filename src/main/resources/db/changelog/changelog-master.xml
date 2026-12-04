@@ -37,6 +37,18 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="gerrit2 (persons-table)" id="create-person-indexes:1" context="dev">
+        <comment>Add indexes on person table.</comment>
+        <createIndex tableName="person" indexName="idx_person_active_id">
+            <column name="active"/>
+            <column name="id"/>
+        </createIndex>
+        <createIndex tableName="person" indexName="idx_person_active_email">
+            <column name="active"/>
+            <column name="email"/>
+        </createIndex>
+    </changeSet>
+
     <changeSet author="gerrit2 (persons-table)" id="insert-test-users:1" context="dev">
         <comment>Inserting 4 test users for development environment.</comment>
 
