@@ -1,6 +1,6 @@
 package com.graph.ql.graph_ql_demo.service;
 
-import com.graph.ql.graph_ql_demo.controller.CachedPersonWindow;
+import com.graph.ql.graph_ql_demo.utility.CachedPersonWindow;
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.mappers.PersonMapper;
