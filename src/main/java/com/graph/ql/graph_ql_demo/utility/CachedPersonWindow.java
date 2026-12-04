@@ -1,4 +1,4 @@
-package com.graph.ql.graph_ql_demo.controller;
+package com.graph.ql.graph_ql_demo.utility;
 
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import lombok.AllArgsConstructor;
