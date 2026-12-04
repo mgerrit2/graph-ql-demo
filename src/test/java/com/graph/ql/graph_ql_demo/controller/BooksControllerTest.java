@@ -5,6 +5,7 @@ import com.graph.ql.graph_ql_demo.dto.book.BookRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
 import com.graph.ql.graph_ql_demo.service.BooksService;
 import com.graph.ql.graph_ql_demo.service.PersonsService;
+import com.graph.ql.graph_ql_demo.utility.CachedPersonWindow;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
