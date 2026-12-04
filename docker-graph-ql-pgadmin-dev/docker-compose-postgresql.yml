@@ -1,9 +1,27 @@
 services:
   db:
     image: postgres:18-alpine
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=512MB"
+      - "-c"
+      - "work_mem=16MB"
+      - "-c"
+      - "maintenance_work_mem=128MB"
+      - "-c"
+      - "effective_cache_size=1536MB"
+      - "-c"
+      - "max_wal_size=2GB"
+      - "-c"
+      - "checkpoint_completion_target=0.9"
+      - "-c"
+      - "wal_buffers=16MB"
+      - "-c"
+      - "random_page_cost=1.1"
     volumes:
       - ./init-db/:/docker-entrypoint-initdb.d/
-      #- postgres_data:/var/lib/postgresql/data  # this  is where the data is stored
+      - postgres_data:/var/lib/postgresql  # this  is where the data is stored
     container_name: postgres-db
     environment:
       - POSTGRES_DB=gscience-security-dev
