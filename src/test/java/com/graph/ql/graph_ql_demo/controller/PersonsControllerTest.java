@@ -1,8 +1,8 @@
 package com.graph.ql.graph_ql_demo.controller;
 
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
-import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.service.PersonsService;
+import com.graph.ql.graph_ql_demo.utility.CachedPersonWindow;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.graphql.test.autoconfigure.GraphQlTest;
