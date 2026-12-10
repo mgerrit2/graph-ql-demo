@@ -239,13 +239,14 @@ public Window<PersonRequestDto> getPersons(ScrollSubrange subrange) {
 
         return entityWindow.map(personMapper::toResponseDto);
     }
-``` 
-
-## Docker
+```
 
 ## JMeter
+- the folder of the load test result:load-test
+
 ### Running jmeter in project
 jmeter.sh
+
 #### report directory
 graph-ql-demo\load-test\run1
 
@@ -256,6 +257,3 @@ graph-ql-demo\load-test\run1
 
 ## Graphql
 [Graphql ui](http://localhost:8080/graphiql)
-
-## Swagger
-[swagger](http://localhost:8080/swagger-ui/index.html)
