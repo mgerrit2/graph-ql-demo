@@ -1,7 +1,9 @@
 package com.graph.ql.graph_ql_demo.controller;
 
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
-import com.graph.ql.graph_ql_demo.service.PersonsService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonCommandService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonQueryService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonsQueryComplexService;
 import com.graph.ql.graph_ql_demo.utility.CachedPersonWindow;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -25,12 +28,30 @@ class PersonsControllerTest {
     private GraphQlTester graphQlTester;
 
     @MockitoBean
-    private PersonsService personsSv;
+    private PersonsQueryComplexService personsQueryComplexSv;
+
+    @MockitoBean
+    private PersonCommandService personCommandService;
+
+    @MockitoBean
+    private PersonQueryService personQueryService;
 
     @Test
     void getPersons_shouldReturnListOfPersons() {
-        PersonRequestDto p1 = new PersonRequestDto(/* populate fields */);
-        PersonRequestDto p2 = new PersonRequestDto(/* populate fields */);
+        PersonRequestDto p1 = PersonRequestDto.builder()
+                .id(1L)
+                .firstname("Alice")
+                .lastname("Smith")
+                .active(true)
+                .email("alice@example.com")
+                .build();
+        PersonRequestDto p2 = PersonRequestDto.builder()
+                .id(2L)
+                .firstname("Bob")
+                .lastname("Jones")
+                .active(true)
+                .email("bob@example.com")
+                .build();
 
         Window<PersonRequestDto> personWindow = Window.from(
                 List.of(p1, p2),
@@ -38,7 +59,7 @@ class PersonsControllerTest {
         );
         CachedPersonWindow cachedWindow = CachedPersonWindow.from(personWindow);
 
-        given(personsSv.findAllCached(any())).willReturn(cachedWindow);
+        given(personsQueryComplexSv.findAllCached(any())).willReturn(cachedWindow);
 
         String query = """
             query {
@@ -57,22 +78,32 @@ class PersonsControllerTest {
                 .execute()
                 .path("persons.edges[*].node.firstname")
                 .entityList(String.class)
-                .hasSize(2);
+                .containsExactly("Alice", "Bob");
 
-        verify(personsSv).findAllCached(any());
+        verify(personsQueryComplexSv).findAllCached(any());
     }
 
     @Test
     void personById_shouldReturnPersonWhenFound() {
         Long id = 1L;
-        PersonRequestDto person = new PersonRequestDto(/* populate fields */);
-        given(personsSv.personById(id)).willReturn(person);
+        PersonRequestDto person = PersonRequestDto.builder()
+                .id(id)
+                .firstname("Alice")
+                .lastname("Smith")
+                .active(true)
+                .email("alice@example.com")
+                .build();
+
+        given(personQueryService.personById(id)).willReturn(person);
 
         String query = """
                 query($id: ID!) {
                     personById(id: $id) {
                         id
                         firstname
+                        lastname
+                        active
+                        email
                     }
                 }
                 """;
@@ -84,63 +115,91 @@ class PersonsControllerTest {
                 .entity(PersonRequestDto.class)
                 .isEqualTo(person);
 
-        verify(personsSv).personById(id);
+        verify(personQueryService).personById(id);
     }
 
     @Test
     void createPerson_shouldCreateAndReturnPerson() {
-        PersonRequestDto saved = new PersonRequestDto(/* populate fields */);
-        given(personsSv.create(any(PersonRequestDto.class))).willReturn(saved);
+        PersonRequestDto saved = PersonRequestDto.builder()
+                .id(1L)
+                .firstname("Alice")
+                .lastname("Smith")
+                .active(true)
+                .email("alice@example.com")
+                .build();
+
+        given(personCommandService.create(any(PersonRequestDto.class))).willReturn(saved);
 
         String mutation = """
                 mutation($input: PersonInput!) {
                     createPerson(input: $input) {
                         id
                         firstname
+                        lastname
+                        active
+                        email
                     }
                 }
                 """;
 
         graphQlTester.document(mutation)
-                .variable("input", java.util.Map.of("firstname", "Alice"))
+                .variable("input", Map.of(
+                        "firstname", "Alice",
+                        "lastname", "Smith",
+                        "email", "alice@example.com"
+                ))
                 .execute()
                 .path("createPerson")
                 .entity(PersonRequestDto.class)
                 .isEqualTo(saved);
 
-        verify(personsSv).create(any(PersonRequestDto.class));
+        verify(personCommandService).create(any(PersonRequestDto.class));
     }
 
     @Test
     void updatePerson_shouldUpdateAndReturnPerson() {
         Long id = 1L;
-        PersonRequestDto updated = new PersonRequestDto(/* populate fields */);
-        given(personsSv.update(any(PersonRequestDto.class), eq(id))).willReturn(updated);
+        PersonRequestDto updated = PersonRequestDto.builder()
+                .id(id)
+                .firstname("Alice Updated")
+                .lastname("Smith")
+                .active(true)
+                .email("alice.updated@example.com")
+                .build();
+
+        given(personCommandService.update(any(PersonRequestDto.class), eq(id))).willReturn(updated);
 
         String mutation = """
-                mutation($id: ID!, $input: PersonInput!) {
-                    updatePerson(id: $id, input: $input) {
-                        id
-                        firstname
-                    }
-                }
-                """;
+        mutation($id: ID!, $input: PersonInput!) {
+            updatePerson(id: $id, input: $input) {
+                id
+                firstname
+                lastname
+                active
+                email
+            }
+        }
+        """;
 
         graphQlTester.document(mutation)
                 .variable("id", id)
-                .variable("input", java.util.Map.of("firstname", "Alice Updated"))
+                .variable("input", Map.of(
+                        "firstname", "Alice Updated",
+                        "lastname", "Smith",
+                        "email", "alice.updated@example.com"
+                ))
                 .execute()
                 .path("updatePerson")
                 .entity(PersonRequestDto.class)
                 .isEqualTo(updated);
 
-        verify(personsSv).update(any(PersonRequestDto.class), eq(id));
+        verify(personCommandService).update(any(PersonRequestDto.class), eq(id));
     }
 
     @Test
     void deletePerson_shouldReturnTrueWhenDeleted() {
         Long id = 1L;
-        given(personsSv.delete(id)).willReturn(true);
+        given(personCommandService.delete(id)).willReturn(true);
 
         String mutation = """
                 mutation($id: ID!) {
@@ -155,6 +214,6 @@ class PersonsControllerTest {
                 .entity(Boolean.class)
                 .isEqualTo(true);
 
-        verify(personsSv).delete(id);
+        verify(personCommandService).delete(id);
     }
 }

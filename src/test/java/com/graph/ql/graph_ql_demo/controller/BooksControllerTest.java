@@ -4,7 +4,9 @@ import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
 import com.graph.ql.graph_ql_demo.service.BooksService;
-import com.graph.ql.graph_ql_demo.service.PersonsService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonCommandService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonQueryService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonsQueryComplexService;
 import com.graph.ql.graph_ql_demo.utility.CachedPersonWindow;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +35,13 @@ class BooksControllerTest {
     private BooksService booksSv;
 
     @MockitoBean
-    private PersonsService personsSv;
+    private PersonsQueryComplexService personsQueryComplexSv;
+
+    @MockitoBean
+    private PersonCommandService personCommandService;
+
+    @MockitoBean
+    private PersonQueryService personQueryService;
 
     @Test
     void batchBooks_shouldResolveBooksForEachPerson() {
@@ -54,7 +62,7 @@ class BooksControllerTest {
         CachedPersonWindow cachedWindow = mock(CachedPersonWindow.class);
         given(cachedWindow.toWindow()).willReturn(window);
 
-        given(personsSv.findAllCached(any())).willReturn(cachedWindow);
+        given(personsQueryComplexSv.findAllCached(any())).willReturn(cachedWindow);
         given(booksSv.list(persons)).willReturn(Map.of(
                 person1, List.of(book1),
                 person2, List.of()

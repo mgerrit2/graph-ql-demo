@@ -4,6 +4,9 @@ import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.mappers.PersonMapper;
 import com.graph.ql.graph_ql_demo.repository.PersonRepository;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonCommandService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonQueryService;
+import com.graph.ql.graph_ql_demo.service.personservice.PersonsQueryComplexService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,7 +34,13 @@ class PersonsServiceTest {
     private PersonMapper personMapper;
 
     @InjectMocks
-    private PersonsService personsService;
+    private PersonCommandService personCommandService;
+
+    @InjectMocks
+    private PersonQueryService personQueryService;
+
+    @InjectMocks
+    private PersonsQueryComplexService personsQueryComplexSv;
 
     @Test
     void findAll_shouldReturnMappedDtos() {
@@ -45,7 +54,7 @@ class PersonsServiceTest {
         when(personRs.findAll()).thenReturn(entities);
         when(personMapper.toResponseDtoList(entities)).thenReturn(expected);
 
-        List<PersonRequestDto> result = personsService.findAll();
+        List<PersonRequestDto> result = personQueryService.findAll();
 
         assertEquals(expected, result);
         verify(personRs).findAll();
@@ -65,7 +74,7 @@ class PersonsServiceTest {
         when(personRs.save(entity)).thenReturn(entity);
         when(personMapper.toResponseDto(entity)).thenReturn(expected);
 
-        PersonRequestDto result = personsService.create(input);
+        PersonRequestDto result = personCommandService.create(input);
 
         assertEquals(expected, result);
         verify(personMapper).toEntity(input);
@@ -87,7 +96,7 @@ class PersonsServiceTest {
         when(personRs.save(existing)).thenReturn(saved);
         when(personMapper.toResponseDto(saved)).thenReturn(expected);
 
-        PersonRequestDto result = personsService.update(input, id);
+        PersonRequestDto result = personCommandService.update(input, id);
 
         assertEquals(expected, result);
         verify(personRs).findById(id);
@@ -105,7 +114,7 @@ class PersonsServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> personsService.update(input, id)
+                () -> personCommandService.update(input, id)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(id)));
@@ -122,7 +131,7 @@ class PersonsServiceTest {
 
         when(personRs.findById(id)).thenReturn(Optional.of(existing));
 
-        boolean deleted = personsService.delete(id);
+        boolean deleted = personCommandService.delete(id);
 
         assertTrue(deleted);
         verify(personRs).findById(id);
@@ -136,7 +145,7 @@ class PersonsServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> personsService.delete(id)
+                () -> personCommandService.delete(id)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(id)));
@@ -146,6 +155,7 @@ class PersonsServiceTest {
 
     @Test
     void personById_whenFound_shouldReturnMappedDto() {
+
         Long id = 1L;
         PersonEntity entity = new PersonEntity();
         entity.setId(id);
@@ -154,7 +164,7 @@ class PersonsServiceTest {
         when(personRs.findById(id)).thenReturn(Optional.of(entity));
         when(personMapper.toResponseDto(entity)).thenReturn(expected);
 
-        PersonRequestDto result = personsService.personById(id);
+        PersonRequestDto result = personQueryService.personById(id);
 
         assertEquals(expected, result);
         verify(personRs).findById(id);
@@ -166,7 +176,7 @@ class PersonsServiceTest {
         Long id = 99L;
         when(personRs.findById(id)).thenReturn(Optional.empty());
 
-        PersonRequestDto result = personsService.personById(id);
+        PersonRequestDto result = personQueryService.personById(id);
 
         assertNull(result);
         verify(personRs).findById(id);
