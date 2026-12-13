@@ -3,7 +3,8 @@ package com.graph.ql.graph_ql_demo.controller;
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
-import com.graph.ql.graph_ql_demo.service.BooksService;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksCommandService;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksQueryService;
 import com.graph.ql.graph_ql_demo.service.personservice.PersonCommandService;
 import com.graph.ql.graph_ql_demo.service.personservice.PersonQueryService;
 import com.graph.ql.graph_ql_demo.service.personservice.PersonsQueryComplexService;
@@ -32,7 +33,10 @@ class BooksControllerTest {
     private GraphQlTester graphQlTester;
 
     @MockitoBean
-    private BooksService booksSv;
+    private BooksQueryService booksQuerySv;
+
+    @MockitoBean
+    private BooksCommandService booksCommandSv;
 
     @MockitoBean
     private PersonsQueryComplexService personsQueryComplexSv;
@@ -63,7 +67,7 @@ class BooksControllerTest {
         given(cachedWindow.toWindow()).willReturn(window);
 
         given(personsQueryComplexSv.findAllCached(any())).willReturn(cachedWindow);
-        given(booksSv.list(persons)).willReturn(Map.of(
+        given(booksQuerySv.list(persons)).willReturn(Map.of(
                 person1, List.of(book1),
                 person2, List.of()
         ));
@@ -92,7 +96,7 @@ class BooksControllerTest {
                 .entityList(BookResponseDto.class)
                 .hasSize(0);
 
-        verify(booksSv).list(any());
+        verify(booksQuerySv).list(any());
     }
 
     @Test
@@ -100,7 +104,7 @@ class BooksControllerTest {
         BookResponseDto book = new BookResponseDto();
         book.setId(1L);
 
-        given(booksSv.listBooks()).willReturn(List.of(book));
+        given(booksQuerySv.listBooks()).willReturn(List.of(book));
 
         String query = """
                 query {
@@ -116,7 +120,7 @@ class BooksControllerTest {
                 .entityList(BookResponseDto.class)
                 .hasSize(1);
 
-        verify(booksSv).listBooks();
+        verify(booksQuerySv).listBooks();
     }
 
     @Test
@@ -125,7 +129,7 @@ class BooksControllerTest {
         BookResponseDto expected = new BookResponseDto();
         expected.setId(id);
 
-        given(booksSv.bookById(id)).willReturn(expected);
+        given(booksQuerySv.bookById(id)).willReturn(expected);
 
         String query = """
                 query($id: ID!) {
@@ -142,7 +146,7 @@ class BooksControllerTest {
                 .entity(BookResponseDto.class)
                 .isEqualTo(expected);
 
-        verify(booksSv).bookById(id);
+        verify(booksQuerySv).bookById(id);
     }
 
     @Test
@@ -150,7 +154,7 @@ class BooksControllerTest {
         BookResponseDto expected = new BookResponseDto();
         expected.setId(100L);
 
-        given(booksSv.createBook(any(BookRequestDto.class))).willReturn(expected);
+        given(booksCommandSv.createBook(any(BookRequestDto.class))).willReturn(expected);
 
         String mutation = """
             mutation($input: BookInput!) {
@@ -170,7 +174,7 @@ class BooksControllerTest {
                 .entity(BookResponseDto.class)
                 .isEqualTo(expected);
 
-        verify(booksSv).createBook(any(BookRequestDto.class));
+        verify(booksCommandSv).createBook(any(BookRequestDto.class));
     }
 
     @Test
@@ -179,7 +183,7 @@ class BooksControllerTest {
         BookResponseDto expected = new BookResponseDto();
         expected.setId(id);
 
-        given(booksSv.updateBook(any(BookRequestDto.class), eq(id))).willReturn(expected);
+        given(booksCommandSv.updateBook(any(BookRequestDto.class), eq(id))).willReturn(expected);
 
         String mutation = """
             mutation($id: ID!, $input: BookInput!) {
@@ -200,13 +204,13 @@ class BooksControllerTest {
                 .entity(BookResponseDto.class)
                 .isEqualTo(expected);
 
-        verify(booksSv).updateBook(any(BookRequestDto.class), eq(id));
+        verify(booksCommandSv).updateBook(any(BookRequestDto.class), eq(id));
     }
 
     @Test
     void deleteBook_shouldReturnTrueWhenDeleted() {
         Long id = 12L;
-        given(booksSv.delete(id)).willReturn(true);
+        given(booksCommandSv.delete(id)).willReturn(true);
 
         String mutation = """
                 mutation($id: ID!) {
@@ -221,13 +225,13 @@ class BooksControllerTest {
                 .entity(Boolean.class)
                 .isEqualTo(true);
 
-        verify(booksSv).delete(id);
+        verify(booksCommandSv).delete(id);
     }
 
     @Test
     void deleteBook_shouldReturnFalseWhenNotDeleted() {
         Long id = 12L;
-        given(booksSv.delete(id)).willReturn(false);
+        given(booksCommandSv.delete(id)).willReturn(false);
 
         String mutation = """
                 mutation($id: ID!) {
@@ -242,6 +246,6 @@ class BooksControllerTest {
                 .entity(Boolean.class)
                 .isEqualTo(false);
 
-        verify(booksSv).delete(id);
+        verify(booksCommandSv).delete(id);
     }
 }

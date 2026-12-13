@@ -8,6 +8,8 @@ import com.graph.ql.graph_ql_demo.entity.PersonEntity;
 import com.graph.ql.graph_ql_demo.mappers.BookMapper;
 import com.graph.ql.graph_ql_demo.repository.BookRepository;
 import com.graph.ql.graph_ql_demo.repository.PersonRepository;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksCommandService;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksQueryService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +42,10 @@ class BooksServiceTest {
     private BookMapper bookMapper;
 
     @InjectMocks
-    private BooksService booksService;
+    private BooksQueryService booksQuerySv;
+
+    @InjectMocks
+    private BooksCommandService booksCommandSv;
 
     @Test
     void list_shouldGroupBooksByPersonAndReturnEmptyListWhenNone() {
@@ -61,7 +66,7 @@ class BooksServiceTest {
         when(bookRepository.findByPersonIdIn(List.of(1L, 2L))).thenReturn(List.of(bookEntity1));
         when(bookMapper.toResponseDto(bookEntity1)).thenReturn(bookDto1);
 
-        Map<PersonRequestDto, List<BookResponseDto>> result = booksService.list(persons);
+        Map<PersonRequestDto, List<BookResponseDto>> result = booksQuerySv.list(persons);
 
         assertEquals(Map.of(
                 person1, List.of(bookDto1),
@@ -84,7 +89,7 @@ class BooksServiceTest {
         when(bookRepository.findAll()).thenReturn(entities);
         when(bookMapper.toResponseDtoList(entities)).thenReturn(expected);
 
-        List<BookResponseDto> result = booksService.listBooks();
+        List<BookResponseDto> result = booksQuerySv.listBooks();
 
         assertEquals(expected, result);
         verify(bookRepository).findAll();
@@ -103,7 +108,7 @@ class BooksServiceTest {
         when(bookRepository.findById(id)).thenReturn(Optional.of(entity));
         when(bookMapper.toResponseDto(entity)).thenReturn(expected);
 
-        BookResponseDto result = booksService.bookById(id);
+        BookResponseDto result = booksQuerySv.bookById(id);
 
         assertEquals(expected, result);
         verify(bookRepository).findById(id);
@@ -117,7 +122,7 @@ class BooksServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> booksService.bookById(id)
+                () -> booksQuerySv.bookById(id)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(id)));
@@ -148,7 +153,7 @@ class BooksServiceTest {
         when(bookRepository.save(mappedEntity)).thenReturn(savedEntity);
         when(bookMapper.toResponseDto(savedEntity)).thenReturn(expected);
 
-        BookResponseDto result = booksService.createBook(input);
+        BookResponseDto result = booksCommandSv.createBook(input);
 
         assertEquals(expected, result);
         assertEquals(owner, mappedEntity.getPerson());
@@ -168,7 +173,7 @@ class BooksServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> booksService.createBook(input)
+                () -> booksCommandSv.createBook(input)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(personId)));
@@ -209,7 +214,7 @@ class BooksServiceTest {
         when(bookRepository.save(existing)).thenReturn(saved);
         when(bookMapper.toResponseDto(saved)).thenReturn(expected);
 
-        BookResponseDto result = booksService.updateBook(input, bookId);
+        BookResponseDto result = booksCommandSv.updateBook(input, bookId);
 
         assertEquals(expected, result);
         assertEquals(newOwner, existing.getPerson());
@@ -242,7 +247,7 @@ class BooksServiceTest {
         when(bookRepository.save(existing)).thenReturn(existing);
         when(bookMapper.toResponseDto(existing)).thenReturn(expected);
 
-        BookResponseDto result = booksService.updateBook(input, bookId);
+        BookResponseDto result = booksCommandSv.updateBook(input, bookId);
 
         assertEquals(expected, result);
         verify(personRepository, never()).findById(any());
@@ -259,7 +264,7 @@ class BooksServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> booksService.updateBook(input, bookId)
+                () -> booksCommandSv.updateBook(input, bookId)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(bookId)));
@@ -288,7 +293,7 @@ class BooksServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> booksService.updateBook(input, bookId)
+                () -> booksCommandSv.updateBook(input, bookId)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(missingPersonId)));
@@ -304,7 +309,7 @@ class BooksServiceTest {
 
         when(bookRepository.findById(id)).thenReturn(Optional.of(existing));
 
-        boolean deleted = booksService.delete(id);
+        boolean deleted = booksCommandSv.delete(id);
 
         assertTrue(deleted);
         verify(bookRepository).findById(id);
@@ -318,7 +323,7 @@ class BooksServiceTest {
 
         EntityNotFoundException ex = assertThrows(
                 EntityNotFoundException.class,
-                () -> booksService.delete(id)
+                () -> booksCommandSv.delete(id)
         );
 
         assertTrue(ex.getMessage().contains(String.valueOf(id)));
