@@ -82,7 +82,7 @@ public class BookEntity {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof BookEntity that)) return false;
-        return this.id != 0 && this.id == that.id;
+        return this.id != 0 && this.id.equals(that.id);
     }
 
     @Override
