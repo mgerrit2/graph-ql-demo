@@ -5,7 +5,8 @@ import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
 import com.graph.ql.graph_ql_demo.entity.BookEntity;
-import com.graph.ql.graph_ql_demo.service.BooksService;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksCommandService;
+import com.graph.ql.graph_ql_demo.service.booksService.BooksQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -32,7 +33,8 @@ public class BooksController {
 
     private static final String BOOKS_FIELD = "books";
 
-    private final BooksService booksSv;
+    private final BooksQueryService booksQuerySv;
+    private final BooksCommandService booksCommandSv;
 
     /**
      * Batch-loads books for all {@link PersonRequestDto} items in a single GraphQL execution
@@ -40,7 +42,7 @@ public class BooksController {
      */
     @BatchMapping(typeName = "Person", field = BOOKS_FIELD)
     public Map<PersonRequestDto, List<BookResponseDto>> books(List<PersonRequestDto> persons) {
-        return booksSv.list(persons);
+        return booksQuerySv.list(persons);
     }
 
     /**
@@ -48,7 +50,7 @@ public class BooksController {
      */
     @QueryMapping
     public List<BookResponseDto> books() {
-        return booksSv.listBooks();
+        return booksQuerySv.listBooks();
     }
 
     /**
@@ -57,7 +59,7 @@ public class BooksController {
     @QueryMapping
     @Cacheable(value = BOOKS_FIELD, key = "#id")
     public BookResponseDto bookById(@Argument Long id) {
-        return booksSv.bookById(id);
+        return booksQuerySv.bookById(id);
     }
 
     /**
@@ -66,7 +68,7 @@ public class BooksController {
     @MutationMapping
     @CachePut(value = BOOKS_FIELD, key = "#result.id")
     public BookResponseDto createBook(@Argument("input") @Valid BookRequestDto input) {
-        return booksSv.createBook(input);
+        return booksCommandSv.createBook(input);
     }
 
     /**
@@ -77,7 +79,7 @@ public class BooksController {
     public BookResponseDto updateBook(
             @Argument Long id,
             @Argument("input") @Valid BookRequestDto input) {
-        return booksSv.updateBook(input,id);
+        return booksCommandSv.updateBook(input,id);
     }
 
     /**
@@ -86,6 +88,6 @@ public class BooksController {
     @MutationMapping
     @CacheEvict(value = BOOKS_FIELD, key = "#id")
     public boolean deleteBook(@Argument Long id) {
-        return booksSv.delete(id);
+        return booksCommandSv.delete(id);
     }
 }
