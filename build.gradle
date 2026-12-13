@@ -96,12 +96,21 @@ spotbugsMain {
 	ignoreFailures = true
 }
 
-// Optional: Configure reports to generate HTML instead of just XML
-tasks.withType(com.github.spotbugs.snom.SpotBugsTask) {
+spotbugsMain {
+	ignoreFailures = false // change to true only if you intentionally want warnings without failing
 	reports {
 		html {
 			required = true
-			outputLocation = file("$buildDir/reports/spotbugs/main.html")
+			outputLocation = layout.buildDirectory.file('reports/spotbugs/main.html')
+		}
+	}
+}
+
+spotbugsTest {
+	reports {
+		html {
+			required = true
+			outputLocation = layout.buildDirectory.file('reports/spotbugs/test.html')
 		}
 	}
 }
