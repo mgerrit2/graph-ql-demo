@@ -9,12 +9,16 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class PersonRequestDto {
+public class PersonRequestDto implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     @NotNull(message = "personId is required")
     private long id;

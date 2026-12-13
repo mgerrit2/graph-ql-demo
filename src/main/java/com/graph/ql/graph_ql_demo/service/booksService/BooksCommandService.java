@@ -41,7 +41,7 @@ public class BooksCommandService {
         BookEntity existing = bookRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Book not found with id: " + id));
 
-        if (input.getPersonId() != null && input.getPersonId() != existing.getPerson().getId()) {
+        if (input.getPersonId() != null && !input.getPersonId().equals(existing.getPerson().getId())) {
             PersonEntity newOwner = personRepository.findById(input.getPersonId())
                     .orElseThrow(() -> new EntityNotFoundException("Person not found with id: " + input.getPersonId()));
             existing.setPerson(newOwner);

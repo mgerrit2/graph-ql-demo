@@ -29,6 +29,8 @@ import java.util.function.IntFunction;
 @AllArgsConstructor
 public class CachedPersonWindow implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Items contained in this window page.
      */
