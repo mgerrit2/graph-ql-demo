@@ -18,9 +18,16 @@ extend type Person {
     books: [Book!]!
 }
 
+type BookResponse {
+    id: ID
+    title: String!
+    isbn: String
+}
+
 extend type Query {
     books: [Book!]!
     bookById(id: ID!): Book
+    booksByPersonId(personId: ID!): [BookResponse!]!
 }
 
 extend type Mutation {
