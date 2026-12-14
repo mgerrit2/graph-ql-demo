@@ -10,6 +10,9 @@ import com.graph.ql.graph_ql_demo.repository.PersonRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +20,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BooksCommandService {
 
+    private static final String BOOKS_STRING  = "books";
+    private static final String BOOKS_LIST = "booksList";
+
     private final BookRepository bookRepository;
     private final PersonRepository personRepository;
     private final BookMapper bookMapper;
 
-
+    @CachePut(value = BOOKS_STRING, key = "'book:' + #result.id", unless = "#result == null")
+    @CacheEvict(value = BOOKS_LIST, allEntries = true)
     @Transactional
     public BookResponseDto createBook(@Valid BookRequestDto input) {
 
@@ -35,6 +42,13 @@ public class BooksCommandService {
         return bookMapper.toResponseDto(saved);
     }
 
+    @Caching(
+            put = @CachePut(value = BOOKS_STRING, key = "'book:' + #id", unless = "#result == null"),
+            evict = {
+                    @CacheEvict(value = BOOKS_LIST, allEntries = true),
+                    @CacheEvict(value = BOOKS_STRING, allEntries = true) // or evict specific person keys if tracked
+            }
+    )
     @Transactional
     public BookResponseDto updateBook(@Valid BookRequestDto input, Long id) {
 
@@ -52,6 +66,10 @@ public class BooksCommandService {
         return bookMapper.toResponseDto(saved);
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = BOOKS_STRING, key = "#id"),
+            @CacheEvict(value = BOOKS_LIST, allEntries = true)
+    })
     @Transactional
     public boolean delete(Long id) {
         BookEntity existing = bookRepository.findById(id)
