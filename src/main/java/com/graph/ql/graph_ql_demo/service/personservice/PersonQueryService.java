@@ -25,6 +25,7 @@ public class PersonQueryService {
 
     private final static String PERSONS_STRING = "persons";
     private final static String PERSONS_LIST = "personsList";
+    private final static String PERSONS_PAGING_LIST = "personsPagingList";
 
     private final PersonRepository personRs;
     private final PersonMapper personMapper;

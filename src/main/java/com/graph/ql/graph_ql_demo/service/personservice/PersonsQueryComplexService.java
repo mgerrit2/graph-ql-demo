@@ -17,18 +17,17 @@ import java.util.List;
 @Service
 public class PersonsQueryComplexService {
 
-    private final PersonQueryService  personQueryService;
+    private static final String PERSONS_PAGING_LIST = "personsPagingList";
 
-    private final static String PERSONS_LIST = "personsList";
+    private final PersonQueryService personQueryService;
 
     @Cacheable(
-            value = PERSONS_LIST,
-            key = "(#subrange != null && #subrange.position().isPresent() ? #subrange.position().get().toString() : 'START') + ':' + (#subrange != null && #subrange.count().isPresent() ? #subrange.count().getAsInt() : 5)"
+            value = PERSONS_PAGING_LIST,
+            key = "(#subrange != null && #subrange.position().isPresent() ? #subrange.position().get().toString() : 'START') + ':' + (#subrange != null && #subrange.count().isPresent() ? T(java.lang.Math).min(100, T(java.lang.Math).max(1, #subrange.count().getAsInt())) : 5)",
+            unless = "#result == null"
     )
-
     @Transactional(readOnly = true)
     public CachedPersonWindow findAllCached(ScrollSubrange subrange) {
         return CachedPersonWindow.from(personQueryService.findAll(subrange));
     }
-
 }

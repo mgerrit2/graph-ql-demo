@@ -19,14 +19,22 @@ public class PersonCommandService {
 
     private final static String PERSONS_LIST = "personsList";
     private final static String PERSONS_STRING = "persons";
+    private final static String PERSONS_PAGING_LIST = "personsPagingList";
 
     private final PersonRepository personRs;
     private final PersonMapper personMapper;
 
     /**
-     * Validates and persists a new person from the given DTO.
+     * Persists a new active person, caches it under {@code persons::<id>},
+     * and invalidates list and paging caches.
      */
-    @CacheEvict(value = PERSONS_LIST, allEntries = true)
+    @Caching(
+            put = @CachePut(value = PERSONS_STRING, key = "#result.id", unless = "#result == null"),
+            evict = {
+                    @CacheEvict(value = PERSONS_LIST, allEntries = true),
+                    @CacheEvict(value = PERSONS_PAGING_LIST, allEntries = true)
+            }
+    )
     @Transactional
     public PersonRequestDto create(@Valid PersonRequestDto input) {
 
@@ -42,7 +50,10 @@ public class PersonCommandService {
      */
     @Caching(
             put = @CachePut(value = PERSONS_STRING, key = "#id"),
-            evict = @CacheEvict(value = PERSONS_LIST, allEntries = true)
+            evict = {
+                    @CacheEvict(value = PERSONS_LIST, allEntries = true),
+                    @CacheEvict(value = PERSONS_PAGING_LIST, allEntries = true)
+            }
     )
     @Transactional
     public PersonRequestDto update(@Valid PersonRequestDto input, Long  id) {
@@ -61,7 +72,8 @@ public class PersonCommandService {
      */
     @Caching(evict = {
             @CacheEvict(value = PERSONS_STRING, key = "#id"),
-            @CacheEvict(value = PERSONS_LIST, allEntries = true)
+            @CacheEvict(value = PERSONS_LIST, allEntries = true),
+            @CacheEvict(value = PERSONS_PAGING_LIST, allEntries = true)
     })
     @Transactional
     public boolean delete(Long id) {
