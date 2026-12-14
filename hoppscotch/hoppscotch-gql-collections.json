@@ -62,18 +62,6 @@
             "url": "http://localhost:8080/graphql",
             "headers": [],
             "query": "query PersonById($id: ID!) {\n  personById(id: $id) {\n    id\n    firstname\n    lastname\n    email\n    active\n  }\n}",
-            "variables": "{\n  \"id\": \"2\"\n}",
-            "auth": {
-              "authType": "inherit",
-              "authActive": true
-            }
-          },
-          {
-            "v": 9,
-            "name": "Persons with books",
-            "url": "http://localhost:8080/graphql",
-            "headers": [],
-            "query": "query PersonsWithBooks {\n  persons {\n    id\n    firstname\n    lastname\n    books {\n      id\n      title\n      isbn\n      active\n    }\n  }\n}",
             "variables": "{\n  \"id\": \"1\"\n}",
             "auth": {
               "authType": "inherit",
@@ -108,11 +96,11 @@
         "requests": [
           {
             "v": 9,
-            "name": "book by id",
+            "name": "getBookById",
             "url": "http://localhost:8080/graphql",
             "headers": [],
-            "query": "query BookById($id: ID!) {\n  bookById(id: $id) {\n    id\n    title\n    isbn\n    active\n  }\n}",
-            "variables": "{\n  \"id\": \"2\"\n}",
+            "query": "query getBookById($id: ID!) {\n  bookById(id: $id) {\n    id\n    title\n    isbn\n    active\n  }\n}",
+            "variables": "{\n  \"id\": \"1\"\n}",
             "auth": {
               "authType": "inherit",
               "authActive": true
@@ -165,11 +153,23 @@
               "authType": "inherit",
               "authActive": true
             }
+          },
+          {
+            "v": 9,
+            "name": "Persons with books",
+            "url": "http://localhost:8080/graphql",
+            "headers": [],
+            "query": "query GetBooksByPersonId($personId: ID!) {\n  booksByPersonId(personId: $personId) {\n    id\n    title\n    isbn\n  }\n}",
+            "variables": "{\n  \"personId\": \"1\"\n}",
+            "auth": {
+              "authType": "inherit",
+              "authActive": true
+            }
           }
         ],
         "auth": {
-          "authType": "inherit",
-          "authActive": true
+          "authActive": true,
+          "authType": "inherit"
         },
         "headers": [],
         "variables": [],
@@ -178,8 +178,8 @@
     ],
     "requests": [],
     "auth": {
-      "authType": "inherit",
-      "authActive": true
+      "authActive": true,
+      "authType": "inherit"
     },
     "headers": [],
     "variables": [],
