@@ -1,7 +1,6 @@
 package com.graph.ql.graph_ql_demo.service.booksService;
 
 import com.graph.ql.graph_ql_demo.dto.PersonRequestDto;
-import com.graph.ql.graph_ql_demo.dto.book.BookRequestDto;
 import com.graph.ql.graph_ql_demo.dto.book.BookResponseDto;
 import com.graph.ql.graph_ql_demo.mappers.BookMapper;
 import com.graph.ql.graph_ql_demo.repository.BookRepository;
