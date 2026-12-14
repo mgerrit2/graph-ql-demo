@@ -10,9 +10,7 @@ import com.graph.ql.graph_ql_demo.service.booksService.BooksQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
+
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -36,6 +34,12 @@ public class BooksController {
     private final BooksQueryService booksQuerySv;
     private final BooksCommandService booksCommandSv;
 
+
+    @QueryMapping
+    public List<BookResponseDto> booksByPersonId(@Argument Long personId) {
+        return booksQuerySv.getBooksByPersonId(personId);
+    }
+
     /**
      * Batch-loads books for all {@link PersonRequestDto} items in a single GraphQL execution
      * to avoid N+1 database queries when resolving {@code Person.books}.
@@ -57,7 +61,6 @@ public class BooksController {
      * Returns a single book by ID, caching the response DTO in Redis under {@code books::<id>}.
      */
     @QueryMapping
-    @Cacheable(value = BOOKS_FIELD, key = "#id")
     public BookResponseDto bookById(@Argument Long id) {
         return booksQuerySv.bookById(id);
     }
@@ -66,7 +69,6 @@ public class BooksController {
      * Creates a new book linked to an existing person and caches the result under {@code books::<id>}.
      */
     @MutationMapping
-    @CachePut(value = BOOKS_FIELD, key = "#result.id")
     public BookResponseDto createBook(@Argument("input") @Valid BookRequestDto input) {
         return booksCommandSv.createBook(input);
     }
@@ -75,7 +77,6 @@ public class BooksController {
      * Updates an existing book (including reassigning its owner if changed) and refreshes its Redis cache entry.
      */
     @MutationMapping
-    @CachePut(value = BOOKS_FIELD, key = "#id")
     public BookResponseDto updateBook(
             @Argument Long id,
             @Argument("input") @Valid BookRequestDto input) {
@@ -86,7 +87,6 @@ public class BooksController {
      * Soft-deletes a book via {@code @SQLDelete} on {@link BookEntity} and evicts {@code books::<id>} from Redis.
      */
     @MutationMapping
-    @CacheEvict(value = BOOKS_FIELD, key = "#id")
     public boolean deleteBook(@Argument Long id) {
         return booksCommandSv.delete(id);
     }
