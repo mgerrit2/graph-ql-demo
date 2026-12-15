@@ -22,7 +22,7 @@ services:
     volumes:
       - ./init-db/:/docker-entrypoint-initdb.d/
       - postgres_data:/var/lib/postgresql  # this  is where the data is stored
-    container_name: postgres-db
+    container_name: graph-ql-pgadmin-postgres-db
     environment:
       - POSTGRES_DB=gscience-security-dev
       - POSTGRES_USER=user
