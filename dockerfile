@@ -10,6 +10,7 @@ COPY gradle gradle
 COPY build.gradle* .
 COPY settings.gradle* .
 COPY *.properties .
+COPY config config
 
 RUN cat gradlew | tr -d '\r' > gradlew.linux && \
     mv gradlew.linux gradlew && \
@@ -20,7 +21,7 @@ COPY src src
 
 # Compile fat JAR
 RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew clean bootJar --no-daemon --no-configuration-cache
+    ./gradlew clean check bootJar --no-daemon --no-configuration-cache --stacktrace
 
 RUN mkdir -p extracted && \
     cd extracted && \
